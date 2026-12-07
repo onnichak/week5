@@ -1,7 +1,13 @@
-import gradio as gr, joblib, os
-model = joblib.load("model.pkl")
+import joblib
+import gradio as gr
+
 vectorizer = joblib.load("vectorizer.pkl")
-def predict(text):
-    return model.predict(vectorizer.transform([text]))[0]
-demo = gr.Interface(predict, "text", "text")
-demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 7860)))
+model = joblib.load("model.pkl")
+
+def predict(Headline):
+    X_emb = vectorizer.transform([Headline])
+    pred = model.predict(X_emb)
+    return pred[0]
+
+iface = gr.Interface(fn=predict, inputs="text", outputs="text")
+iface.launch(server_name=("0.0.0.0"))
